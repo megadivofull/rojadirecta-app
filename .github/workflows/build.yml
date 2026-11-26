@@ -1,0 +1,27 @@
+name: Build IPA (sin firmar)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir el proyecto
+        run: unzip -o RojaDirecta-App.zip
+      - name: Compilar sin firma
+        run: |
+          cd rojadirecta-app
+          xcodebuild -project RojaDirecta.xcodeproj -scheme RojaDirecta -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Empaquetar IPA
+        run: |
+          mkdir -p Payload
+          cp -R rojadirecta-app/build/Build/Products/Release-iphoneos/RojaDirecta.app Payload/
+          zip -qr RojaDirecta.ipa Payload
+      - name: Subir IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RojaDirecta-IPA
+          path: RojaDirecta.ipa
